@@ -1,0 +1,7 @@
+{
+  "name": "@gymos/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared Dashboard/Members/Attendance/Payments/Reports/WhatsApp/Settings modules used by both the Master Software and the Customer Template. Never imported directly by name — consumers map the `@shared/*` path alias straight to this package's src/.",
+  "main": "./src/index.ts"
+}

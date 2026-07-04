@@ -1,26 +1,38 @@
 {
-  "name": "gymos",
-  "version": "0.1.0",
+  "name": "gymos-workspace",
+  "version": "1.0.0",
   "private": true,
+  "description": "GymOS monorepo — Master Software, Customer Template, shared modules, and the White-Label ZIP Generator/Demo builder.",
+  "workspaces": [
+    "shared",
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.2.10",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "dev": "npm run dev --workspace=@gymos/master",
+    "dev:customer": "npm run dev --workspace=@gymos/customer-template",
+    "build": "npm run build --workspace=@gymos/master",
+    "build:customer": "npm run build --workspace=@gymos/customer-template",
+    "build:all": "npm run build --workspace=shared --if-present && npm run build --workspace=@gymos/master && npm run build --workspace=@gymos/customer-template",
+    "lint": "eslint",
+    "lint:master": "npm run lint --workspace=@gymos/master",
+    "lint:customer": "npm run lint --workspace=@gymos/customer-template",
+    "db:push:master": "npm run db:push --workspace=@gymos/master",
+    "db:push:customer": "npm run db:push --workspace=@gymos/customer-template",
+    "db:seed:master": "npm run db:seed --workspace=@gymos/master",
+    "db:seed:customer": "npm run db:seed --workspace=@gymos/customer-template"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
-    "tailwindcss": "^4",
+    "tsx": "^4.23.0",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.8.0": true,
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.1": true,
+    "prisma@7.8.0": true,
+    "sharp@0.34.5": true,
+    "unrs-resolver@1.12.2": true
   }
 }

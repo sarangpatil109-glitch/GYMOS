@@ -1,0 +1,25 @@
+{
+  "gymName": "GymOS Premium",
+  "ownerName": "Alex Fitness",
+  "logo": "/logo.svg",
+  "themeColor": "orange",
+  "phone": "+1 800 123 4567",
+  "email": "contact@gymospremium.com",
+  "address": "123 Elite Fitness Blvd, Muscle City",
+  "isDemoMode": true,
+  "activation": {
+    "offerTitle": "Launch Offer",
+    "price": 999,
+    "currency": "₹",
+    "priceSuffix": "One-Time Payment",
+    "supportWhatsApp": "+91 98765 43210",
+    "benefits": [
+      "Unlimited Members",
+      "Attendance Tracking",
+      "Payments & Billing",
+      "Advanced Reports",
+      "WhatsApp Automation",
+      "Free Future Updates"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "gymName": "Your Gym Name",
+  "ownerName": "Owner Name",
+  "logo": "/logo.svg",
+  "themeColor": "orange",
+  "phone": "+1 000 000 0000",
+  "email": "owner@example.com",
+  "address": "Your Gym Address",
+  "isDemoMode": false,
+  "activation": {
+    "offerTitle": "Launch Offer",
+    "price": 999,
+    "currency": "INR",
+    "priceSuffix": "One-Time Payment",
+    "supportWhatsApp": "+919876543210",
+    "benefits": [
+      "Unlimited Members",
+      "Attendance Tracking",
+      "Payments & Billing",
+      "Advanced Reports",
+      "WhatsApp Automation",
+      "Free Future Updates"
+    ]
+  }
+}

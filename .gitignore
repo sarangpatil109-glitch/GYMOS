@@ -1,7 +1,8 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# dependencies
+# dependencies (hoisted at the workspace root by npm workspaces)
 /node_modules
+**/node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -13,12 +14,13 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# next.js — one build per app (master/, customer-template/, and any
+# generated demo/ build)
+**/.next/
+**/out/
 
 # production
-/build
+**/build
 
 # misc
 .DS_Store
@@ -32,10 +34,27 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+**/next-env.d.ts
+
+# Prisma clients are generated per-app into src/generated — never committed
+**/src/generated/
+
+# runtime data — generated at install/run time, never source-controlled
+**/dev.db
+**/dev.db-journal
+**/dev.db-wal
+**/dev.db-shm
+**/backups
+**/public/uploads
+
+# White Label Engine + Demo Website build output
+/generator/dist
+/demo/
+/.gymos-zip-tmp/

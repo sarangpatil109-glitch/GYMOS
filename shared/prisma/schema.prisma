@@ -1,0 +1,202 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// shared/prisma/schema.prisma — the operational gym-management schema.
+//
+// This is the canonical source of truth for every model both the Master
+// Software and the Customer Template use. It is consumed directly (as-is)
+// by customer-template/prisma.config.ts. Master's own prisma/schema.prisma
+// contains an identical copy of these models PLUS the SaaS admin models
+// (AdminSetting/CustomerGym/GeneratedZip) — Prisma generates one client per
+// project, so the models are duplicated textually here, but never in logic.
+// Keep both files in sync when changing an operational model.
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+  // This schema is consumed directly (unmodified) only by customer-template's
+  // prisma.config.ts, so the generated client is written straight into that
+  // app's own src/ — never into a shared, ambiguous node_modules location.
+  output   = "../../customer-template/src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Member {
+  id               String    @id @default(cuid())
+  fullName         String
+  phone            String
+  email            String?   @unique
+  gender           String? // MALE, FEMALE, OTHER
+  dateOfBirth      DateTime?
+  address          String?
+  emergencyContact String?
+
+  joinDate         DateTime @default(now())
+  membershipPlan   String // MONTHLY, QUARTERLY, YEARLY, CUSTOM
+  membershipStart  DateTime @default(now())
+  membershipExpiry DateTime
+
+  amountPaid    Float  @default(0)
+  pendingAmount Float  @default(0)
+  paymentStatus String @default("PAID") // PAID, PARTIAL, PENDING
+  status        String @default("ACTIVE") // ACTIVE, INACTIVE, EXPIRED
+
+  photo String?
+  notes String?
+
+  payments    Payment[]
+  attendance  Attendance[]
+  messageLogs MessageLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([membershipExpiry])
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  receiptNumber  String   @unique
+  membershipPlan String
+  amount         Float
+  paymentMethod  String   @default("CASH") // CASH, UPI, CARD, BANK, OTHER
+  paymentDate    DateTime @default(now())
+  status         String   @default("PAID") // PAID, PENDING, PARTIAL
+  notes          String?
+
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([paymentDate])
+  @@index([status])
+}
+
+model MessageTemplate {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  type     String // WELCOME, RENEWAL, PAYMENT, BIRTHDAY, CUSTOM
+  subject  String // short label
+  body     String // supports {{name}}, {{plan}}, {{expiry}}, {{amount}}
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MessageLog {
+  id           String @id @default(cuid())
+  templateType String // WELCOME, RENEWAL, PAYMENT, BIRTHDAY, CUSTOM
+  body         String
+  status       String @default("PREPARED") // PREPARED, SENT, FAILED, CANCELLED
+  provider     String @default("WHATSAPP_DEEPLINK") // v1 deep-link; v2 will use WHATSAPP_API
+
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+model Attendance {
+  id             String    @id @default(cuid())
+  attendanceDate DateTime  @default(now())
+  checkIn        DateTime  @default(now())
+  checkOut       DateTime?
+  status         String    @default("PRESENT") // PRESENT, LATE, HALFDAY
+
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([attendanceDate])
+  @@index([memberId, attendanceDate])
+}
+
+// ─── Settings & App Configuration ─────────────────────────────────────────────
+
+model GymSetting {
+  id                        String  @id @default("SINGLETON") // only ever ONE row
+  // Gym Information
+  gymName                   String  @default("GymOS")
+  ownerName                 String  @default("")
+  phone                     String  @default("")
+  email                     String  @default("")
+  address                   String  @default("")
+  website                   String  @default("")
+  gstNumber                 String  @default("")
+  logo                      String  @default("")
+  favicon                   String  @default("")
+  // Branding
+  primaryColor              String  @default("#f97316")
+  sidebarStyle              String  @default("dark") // dark | light
+  // Application
+  currency                  String  @default("INR")
+  currencySymbol            String  @default("₹")
+  dateFormat                String  @default("DD/MM/YYYY")
+  timeFormat                String  @default("12h")
+  timezone                  String  @default("Asia/Kolkata")
+  language                  String  @default("en")
+  // Notifications
+  membershipReminderEnabled Boolean @default(true)
+  birthdayReminderEnabled   Boolean @default(true)
+  paymentReminderEnabled    Boolean @default(true)
+  reminderDays              Int     @default(7)
+  // WhatsApp
+  whatsappNumber            String  @default("")
+  whatsappCountryCode       String  @default("+91")
+  messageSignature          String  @default("")
+  // Demo Mode — forced `false` and ignored entirely in Master (see demo.service.ts);
+  // meaningful only in the Customer Template / Demo Website.
+  isDemoMode                Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Staff {
+  id       String @id @default(cuid())
+  name     String
+  phone    String
+  email    String @unique
+  role     String @default("RECEPTION") // OWNER, MANAGER, RECEPTION, TRAINER
+  status   String @default("ACTIVE") // ACTIVE, INACTIVE
+  password String // scrypt-hashed, see lib/password.ts
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BackupLog {
+  id       String  @id @default(cuid())
+  filename String
+  size     Int     @default(0) // bytes
+  status   String  @default("SUCCESS") // SUCCESS, FAILED
+  notes    String?
+
+  createdAt DateTime @default(now())
+}
+
+model License {
+  id             String    @id @default("SINGLETON")
+  licenseKey     String    @default("")
+  activationDate DateTime?
+  expiryDate     DateTime?
+  status         String    @default("DEMO") // DEMO, TRIAL, ACTIVATED, EXPIRED, BLOCKED
+  currentVersion String    @default("1.0.0")
+  customerName   String    @default("")
+  gymName        String    @default("")
+  licenseType    String    @default("LIFETIME") // LIFETIME, YEARLY, MONTHLY
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
